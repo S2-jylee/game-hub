@@ -142,4 +142,11 @@
     btn.addEventListener("click", function () { openGame(btn.dataset.game); });
   });
   document.getElementById("btn-home").addEventListener("click", goHome);
+
+  // 태블릿 홈 화면에 앱으로 설치할 수 있게 서비스 워커를 등록해요
+  if ("serviceWorker" in navigator && location.protocol === "https:") {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("sw.js").catch(function () { /* 설치 기능만 빠지고 게임은 그대로 돼요 */ });
+    });
+  }
 })();
