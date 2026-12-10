@@ -235,11 +235,14 @@
   }
   installBtn.addEventListener("click", function () {
     if (!installEvt) { showInstallHelp(); return; }
-    installEvt.prompt();
-    installEvt.userChoice.then(function (c) {
-      installEvt = null;
-      if (c && c.outcome === "accepted") installBtn.hidden = true;
-    }, function () {});
+    var evt = installEvt; installEvt = null; // 설치 창은 한 번만 띄울 수 있어요
+    try {
+      var shown = evt.prompt();
+      if (shown && shown.catch) shown.catch(showInstallHelp);
+      evt.userChoice.then(function (c) {
+        if (c && c.outcome === "accepted") installBtn.hidden = true;
+      }, function () {});
+    } catch (e) { showInstallHelp(); } // 설치 창이 안 뜨면 방법이라도 보여 줘요
   });
   window.addEventListener("appinstalled", function () { installEvt = null; installBtn.hidden = true; installHelp.classList.remove("show"); });
   document.getElementById("install-close").addEventListener("click", function () { installHelp.classList.remove("show"); });

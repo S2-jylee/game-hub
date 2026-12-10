@@ -4,3 +4,7 @@
 v=$(date +%Y%m%d-%H%M%S)
 printf '{ "version": "%s" }\n' "$v" > version.json
 git add version.json
+# 허브 index.html 이 부르는 script.js / style.css 주소에 버전을 붙여요.
+# (브라우저가 예전 파일을 쓰다가 새 화면과 어긋나지 않게)
+sed -i -E "s/(href=\"style\.css|src=\"script\.js)(\?v=[0-9-]+)?\"/\1?v=$v\"/g" index.html
+git add index.html
