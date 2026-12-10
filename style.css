@@ -383,3 +383,12 @@ header, main {
 .update-text { font-weight: 800; font-size: 1.05rem; color: var(--text); white-space: nowrap; }
 .update-bar .who-btn:disabled { opacity: 0.7; cursor: default; }
 .update-later { border: none; background: none; color: var(--text-soft); font-family: inherit; font-weight: 700; font-size: 0.9rem; padding: 8px 10px; cursor: pointer; white-space: nowrap; }
+
+/* ---- 📲 앱 설치 버튼 (브라우저가 설치 가능하다고 알려 줄 때만 보여요) ---- */
+.install-app {
+  border: none; border-radius: 999px; padding: 9px 16px; cursor: pointer;
+  background: linear-gradient(135deg, #d81b7a, #7c2ce0); color: #fff;
+  font-family: inherit; font-weight: 800; font-size: 0.95rem; white-space: nowrap;
+  box-shadow: 0 6px 16px rgba(124, 44, 224, 0.25);
+}
+.install-app[hidden] { display: none; }

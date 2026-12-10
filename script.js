@@ -191,6 +191,21 @@
   });
   document.getElementById("btn-home").addEventListener("click", goHome);
 
+  // 📲 앱 설치 버튼: 브라우저가 "설치할 수 있어요" 신호를 주면 보여 주고, 누르면 설치 창을 띄워요
+  // (브라우저 메뉴에서 설치 항목을 찾기 어려운 삼성 인터넷·크롬용)
+  var installBtn = document.getElementById("btn-install"), installEvt = null;
+  window.addEventListener("beforeinstallprompt", function (e) {
+    e.preventDefault();
+    installEvt = e;
+    installBtn.hidden = false;
+  });
+  installBtn.addEventListener("click", function () {
+    if (!installEvt) return;
+    installEvt.prompt();
+    installEvt.userChoice.then(function () { installEvt = null; installBtn.hidden = true; }, function () {});
+  });
+  window.addEventListener("appinstalled", function () { installEvt = null; installBtn.hidden = true; });
+
   // 태블릿 홈 화면에 앱으로 설치할 수 있게 서비스 워커를 등록해요
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
