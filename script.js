@@ -174,12 +174,17 @@
   document.getElementById("update-btn").addEventListener("click", function () {
     var btn = this;
     btn.disabled = true; btn.textContent = "업데이트 중…";
-    var done = function () { location.reload(); };
-    if (navigator.serviceWorker && navigator.serviceWorker.getRegistration) {
-      navigator.serviceWorker.getRegistration().then(function (reg) {
-        return reg ? reg.update() : null;
-      }).then(done, done);
-    } else done();
+    // 웨일 등 일부 브라우저는 서비스 워커 확인이 끝나지 않고 멈춰요 → 기다리지 않고 0.8초 안에 무조건 다시 열어요
+    var went = false;
+    var done = function () { if (went) return; went = true; location.reload(); };
+    try {
+      if (navigator.serviceWorker && navigator.serviceWorker.getRegistration) {
+        navigator.serviceWorker.getRegistration().then(function (reg) { return reg ? reg.update() : null; }).then(done, done);
+      }
+    } catch (e) { /* 그냥 다시 열어요 */ }
+    setTimeout(done, 800);
+    // 그래도 안 열리면 주소를 살짝 바꿔서 새로 받아요
+    setTimeout(function () { location.replace(location.pathname + "?v=" + Date.now()); }, 4000);
   });
   document.getElementById("update-later").addEventListener("click", function () { updateBar.classList.remove("show"); });
 
