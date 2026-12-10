@@ -1,0 +1,6 @@
+#!/bin/sh
+# 커밋할 때마다 version.json 을 새 시간으로 바꿔요.
+# 설치된 앱이 이 파일을 확인해서 "새 업데이트가 있어요" 안내를 띄워요.
+v=$(date +%Y%m%d-%H%M%S)
+printf '{ "version": "%s" }\n' "$v" > version.json
+git add version.json

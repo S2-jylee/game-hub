@@ -369,3 +369,17 @@ header, main {
   html, body, html body * { scrollbar-width: none; }
   html::-webkit-scrollbar, body::-webkit-scrollbar, html body *::-webkit-scrollbar { width: 0; height: 0; background: transparent; }
 }
+
+/* ---- 업데이트 안내 (앱으로 설치해서 쓸 때 새 버전이 올라오면) ---- */
+.update-bar {
+  position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); z-index: 90;
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 10px 10px 20px; border-radius: 999px;
+  background: #fff; border: 2px solid #f0e9fb; box-shadow: 0 10px 30px rgba(124, 44, 224, 0.22);
+  transform: translate(-50%, 140%); opacity: 0; pointer-events: none;
+  transition: transform 0.35s cubic-bezier(.2,.9,.3,1.2), opacity 0.25s;
+}
+.update-bar.show { transform: translate(-50%, 0); opacity: 1; pointer-events: auto; }
+.update-text { font-weight: 800; font-size: 1.05rem; color: var(--text); white-space: nowrap; }
+.update-bar .who-btn:disabled { opacity: 0.7; cursor: default; }
+.update-later { border: none; background: none; color: var(--text-soft); font-family: inherit; font-weight: 700; font-size: 0.9rem; padding: 8px 10px; cursor: pointer; white-space: nowrap; }

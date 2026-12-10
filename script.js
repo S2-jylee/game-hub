@@ -126,6 +126,7 @@
     });
     homeScreen.classList.remove("active");
     gameScreen.classList.add("active");
+    updateBar.classList.remove("show");
   }
 
   function goHome() {
@@ -133,7 +134,47 @@
     gameScreen.classList.remove("active");
     homeScreen.classList.add("active");
     gameFrame.src = "";
+    showUpdateIfReady();
   }
+
+  /* ---------- 업데이트 안내: 새 버전이 올라오면 홈 화면에 "업데이트" 버튼을 띄워요 ---------- */
+  // version.json 은 커밋할 때마다 자동으로 바뀌어요 (.githooks/pre-commit)
+  var loadedVersion = null, updateReady = false;
+  var updateBar = document.getElementById("update-bar");
+  function fetchVersion() {
+    return fetch("version.json?t=" + Date.now(), { cache: "no-store" })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) { return d && d.version ? String(d.version) : null; })
+      .catch(function () { return null; });
+  }
+  // 게임하는 중에는 방해하지 않고, 홈 화면에 있을 때만 보여 줘요
+  function showUpdateIfReady() {
+    if (updateReady && homeScreen.classList.contains("active")) updateBar.classList.add("show");
+  }
+  function checkUpdate() {
+    if (updateReady) return;
+    fetchVersion().then(function (v) {
+      if (!v) return;
+      if (!loadedVersion) { loadedVersion = v; return; } // 인터넷 없이 켰을 때는 처음 연결될 때 기준을 잡아요
+      if (v !== loadedVersion) { updateReady = true; showUpdateIfReady(); }
+    });
+  }
+  fetchVersion().then(function (v) { loadedVersion = v; });
+  setInterval(checkUpdate, 5 * 60 * 1000);
+  // 태블릿에서 앱을 다시 켜면(화면으로 돌아오면) 바로 확인해요
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) checkUpdate(); });
+  window.addEventListener("online", checkUpdate);
+  document.getElementById("update-btn").addEventListener("click", function () {
+    var btn = this;
+    btn.disabled = true; btn.textContent = "업데이트 중…";
+    var done = function () { location.reload(); };
+    if (navigator.serviceWorker && navigator.serviceWorker.getRegistration) {
+      navigator.serviceWorker.getRegistration().then(function (reg) {
+        return reg ? reg.update() : null;
+      }).then(done, done);
+    } else done();
+  });
+  document.getElementById("update-later").addEventListener("click", function () { updateBar.classList.remove("show"); });
 
   Array.prototype.forEach.call(document.querySelectorAll(".tile"), function (btn) {
     btn.addEventListener("click", function () { openGame(btn.dataset.game); });
