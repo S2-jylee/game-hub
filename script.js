@@ -32,6 +32,12 @@
   function getStore(s, k) { try { return s.getItem(k); } catch (e) { return null; } }
   function setStore(s, k, v) { try { s.setItem(k, v); } catch (e) { /* storage unavailable, ignore */ } }
   function currentUser() { return getStore(sessionStorage, "hub_user"); }
+  // 마지막으로 고른 사용자를 기억해 두었다가, 앱을 다시 켜면 그대로 이어서 해요
+  var LAST_USER_KEY = "hub_last_user";
+  if (!currentUser()) {
+    var last = getStore(localStorage, LAST_USER_KEY);
+    if (last === "guest" || /^u:.+/.test(last || "")) setStore(sessionStorage, "hub_user", last);
+  }
   // 등록한 이름 + 각 게임에 이미 저장된 사용자 이름(…profiles)을 모아요
   function knownUsers() {
     var names = [];
@@ -53,6 +59,7 @@
   var who = document.getElementById("who"), pendingGame = null;
   function setUser(v) {
     setStore(sessionStorage, "hub_user", v);
+    setStore(localStorage, LAST_USER_KEY, v);
     renderUserBtn();
     who.classList.remove("show");
     var g = pendingGame; pendingGame = null;
