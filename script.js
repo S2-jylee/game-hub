@@ -198,18 +198,52 @@
 
   // 📲 앱 설치 버튼: 브라우저가 "설치할 수 있어요" 신호를 주면 보여 주고, 누르면 설치 창을 띄워요
   // (브라우저 메뉴에서 설치 항목을 찾기 어려운 삼성 인터넷·크롬용)
+  // 브라우저가 신호를 안 주면(웨일·삼성 인터넷 등) 누를 때 설치 방법을 보여 주고, 크롬으로 바로 열 수 있게 해요
   var installBtn = document.getElementById("btn-install"), installEvt = null;
+  var installHelp = document.getElementById("install-help");
+  var isApp = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true;
+  if (isApp) installBtn.hidden = true; // 이미 앱으로 열었으면 버튼이 필요 없어요
   window.addEventListener("beforeinstallprompt", function (e) {
     e.preventDefault();
     installEvt = e;
-    installBtn.hidden = false;
   });
+  function showInstallHelp() {
+    var ua = navigator.userAgent;
+    var android = /Android/i.test(ua);
+    var ios = /iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+    var otherBrowser = /SamsungBrowser|Whale|NAVER|KAKAOTALK|Instagram|FBAN|; wv\)/i.test(ua);
+    var msg = document.getElementById("install-msg"), steps = document.getElementById("install-steps");
+    var chromeBtn = document.getElementById("install-chrome");
+    chromeBtn.hidden = true;
+    var list = [];
+    if (android && otherBrowser) {
+      msg.textContent = "이 브라우저에서는 바로 설치가 안 돼요. 크롬에서 열면 설치할 수 있어요!";
+      var fallback = encodeURIComponent("https://play.google.com/store/apps/details?id=com.android.chrome");
+      chromeBtn.href = "intent://" + location.host + location.pathname + "#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=" + fallback + ";end";
+      chromeBtn.hidden = false;
+      list = ["위의 [크롬으로 열기]를 눌러요", "크롬에서 이 화면이 열리면 다시 📲 앱 설치를 눌러요", "[설치]를 누르면 홈 화면에 아이콘이 생겨요"];
+    } else if (ios) {
+      msg.textContent = "아이패드는 사파리에서 홈 화면에 추가하면 앱처럼 쓸 수 있어요.";
+      list = ["사파리로 이 주소를 열어요", "공유 버튼(□↑)을 눌러요", "[홈 화면에 추가]를 눌러요"];
+    } else {
+      msg.textContent = "브라우저 메뉴에서 설치할 수 있어요.";
+      list = ["오른쪽 위 ⋮ 메뉴를 눌러요", "[앱 설치] 또는 [홈 화면에 추가]를 눌러요", "[설치]를 누르면 홈 화면에 아이콘이 생겨요"];
+    }
+    steps.innerHTML = "";
+    list.forEach(function (t) { var li = document.createElement("li"); li.textContent = t; steps.appendChild(li); });
+    installHelp.classList.add("show");
+  }
   installBtn.addEventListener("click", function () {
-    if (!installEvt) return;
+    if (!installEvt) { showInstallHelp(); return; }
     installEvt.prompt();
-    installEvt.userChoice.then(function () { installEvt = null; installBtn.hidden = true; }, function () {});
+    installEvt.userChoice.then(function (c) {
+      installEvt = null;
+      if (c && c.outcome === "accepted") installBtn.hidden = true;
+    }, function () {});
   });
-  window.addEventListener("appinstalled", function () { installEvt = null; installBtn.hidden = true; });
+  window.addEventListener("appinstalled", function () { installEvt = null; installBtn.hidden = true; installHelp.classList.remove("show"); });
+  document.getElementById("install-close").addEventListener("click", function () { installHelp.classList.remove("show"); });
+  installHelp.addEventListener("click", function (e) { if (e.target === installHelp) installHelp.classList.remove("show"); });
 
   // 태블릿 홈 화면에 앱으로 설치할 수 있게 서비스 워커를 등록해요
   if ("serviceWorker" in navigator && location.protocol === "https:") {

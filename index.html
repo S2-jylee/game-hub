@@ -33,7 +33,7 @@
     <div class="hub-title-row">
       <h1>게임 플레이 존</h1>
       <button id="btn-switch-user" class="switch-user" type="button" title="사용자 전환">👤 <span id="hub-user-name">사용자 선택</span> <small>전환</small></button>
-      <button id="btn-install" class="install-app" type="button" hidden>📲 앱 설치</button>
+      <button id="btn-install" class="install-app" type="button">📲 앱 설치</button>
     </div>
   </header>
 
@@ -137,6 +137,17 @@
       <button id="who-add" class="who-btn who-primary" type="button">추가하고 시작</button>
     </div>
     <button id="who-guest" class="who-btn who-ghost" type="button">🙂 게스트로 하기</button>
+  </div>
+</div>
+
+<!-- 📲 앱 설치: 이 브라우저에서 바로 설치가 안 되면 방법을 알려 줘요 -->
+<div class="who-overlay" id="install-help" role="dialog" aria-modal="true" aria-labelledby="install-title">
+  <div class="who-card install-card">
+    <button class="who-close" id="install-close" type="button" aria-label="닫기">✕</button>
+    <h2 id="install-title">📲 앱으로 설치하기</h2>
+    <p class="who-sub" id="install-msg"></p>
+    <a class="who-btn who-primary install-go" id="install-chrome" href="#" hidden>크롬으로 열기</a>
+    <ol class="install-steps" id="install-steps"></ol>
   </div>
 </div>
 
